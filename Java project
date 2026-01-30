@@ -1,0 +1,166 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.*;
+
+class Job {
+    String title, company, location;
+    double salary;
+
+    Job(String title, String company, String location, double salary) {
+        this.title = title;
+        this.company = company;
+        this.location = location;
+        this.salary = salary;
+    }
+
+    public String toString() {
+        return title + " at " + company + " (" + location + ") - ₹" + salary;
+    }
+}
+
+public class JobPortal extends JFrame {
+    private java.util.List<Job> jobList = new ArrayList<>();
+    private java.util.List<Job> appliedJobs = new ArrayList<>();
+
+    public JobPortal() {
+        setTitle("Online Job Portal - Java Swing");
+        setSize(500, 400);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+
+        JLabel heading = new JLabel("ONLINE JOB PORTAL", JLabel.CENTER);
+        heading.setFont(new Font("Arial", Font.BOLD, 22));
+        add(heading, BorderLayout.NORTH);
+
+        JPanel panel = new JPanel(new GridLayout(3, 1, 10, 10));
+        JButton btnEmployer = new JButton("Employer Panel");
+        JButton btnSeeker = new JButton("Job Seeker Panel");
+        JButton btnExit = new JButton("Exit");
+
+        panel.add(btnEmployer);
+        panel.add(btnSeeker);
+        panel.add(btnExit);
+        add(panel, BorderLayout.CENTER);
+
+        // Actions
+        btnEmployer.addActionListener(e -> openEmployerPanel());
+        btnSeeker.addActionListener(e -> openSeekerPanel());
+        btnExit.addActionListener(e -> System.exit(0));
+
+        setVisible(true);
+    }
+
+    private void openEmployerPanel() {
+        JFrame f = new JFrame("Employer Panel");
+        f.setSize(400, 350);
+        f.setLocationRelativeTo(null);
+        f.setLayout(new GridLayout(6, 2, 5, 5));
+
+        JTextField txtTitle = new JTextField();
+        JTextField txtCompany = new JTextField();
+        JTextField txtLocation = new JTextField();
+        JTextField txtSalary = new JTextField();
+        JButton btnAdd = new JButton("Add Job");
+        JButton btnBack = new JButton("Back");
+
+        f.add(new JLabel("Job Title:"));
+        f.add(txtTitle);
+        f.add(new JLabel("Company Name:"));
+        f.add(txtCompany);
+        f.add(new JLabel("Location:"));
+        f.add(txtLocation);
+        f.add(new JLabel("Salary:"));
+        f.add(txtSalary);
+        f.add(btnAdd);
+        f.add(btnBack);
+
+        btnAdd.addActionListener(e -> {
+            try {
+                String title = txtTitle.getText();
+                String company = txtCompany.getText();
+                String location = txtLocation.getText();
+                double salary = Double.parseDouble(txtSalary.getText());
+
+                jobList.add(new Job(title, company, location, salary));
+                JOptionPane.showMessageDialog(f, "Job added successfully!");
+                txtTitle.setText("");
+                txtCompany.setText("");
+                txtLocation.setText("");
+                txtSalary.setText("");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(f, "Please enter valid details!");
+            }
+        });
+
+        btnBack.addActionListener(e -> f.dispose());
+        f.setVisible(true);
+    }
+
+    private void openSeekerPanel() {
+        JFrame f = new JFrame("Job Seeker Panel");
+        f.setSize(500, 400);
+        f.setLocationRelativeTo(null);
+        f.setLayout(new BorderLayout());
+
+        DefaultListModel<String> listModel = new DefaultListModel<>();
+        for (Job j : jobList) {
+            listModel.addElement(j.toString());
+        }
+
+        JList<String> jobJList = new JList<>(listModel);
+        JScrollPane scroll = new JScrollPane(jobJList);
+        JButton btnApply = new JButton("Apply");
+        JButton btnViewApplied = new JButton("View Applied Jobs");
+        JButton btnBack = new JButton("Back");
+
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.add(btnApply);
+        buttonPanel.add(btnViewApplied);
+        buttonPanel.add(btnBack);
+
+        f.add(new JLabel("Available Jobs", JLabel.CENTER), BorderLayout.NORTH);
+        f.add(scroll, BorderLayout.CENTER);
+        f.add(buttonPanel, BorderLayout.SOUTH);
+
+        btnApply.addActionListener(e -> {
+            int index = jobJList.getSelectedIndex();
+            if (index != -1) {
+                Job selectedJob = jobList.get(index);
+                appliedJobs.add(selectedJob);
+                JOptionPane.showMessageDialog(f, "Applied for: " + selectedJob.title);
+            } else {
+                JOptionPane.showMessageDialog(f, "Select a job to apply!");
+            }
+        });
+
+        btnViewApplied.addActionListener(e -> viewAppliedJobs());
+        btnBack.addActionListener(e -> f.dispose());
+
+        f.setVisible(true);
+    }
+
+    private void viewAppliedJobs() {
+        JFrame f = new JFrame("Applied Jobs");
+        f.setSize(400, 300);
+        f.setLocationRelativeTo(null);
+        DefaultListModel<String> model = new DefaultListModel<>();
+
+        if (appliedJobs.isEmpty()) {
+            model.addElement("No jobs applied yet!");
+        } else {
+            for (Job j : appliedJobs) {
+                model.addElement(j.toString());
+            }
+        }
+
+        JList<String> list = new JList<>(model);
+        f.add(new JScrollPane(list));
+        f.setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new JobPortal();
+    }
+}
